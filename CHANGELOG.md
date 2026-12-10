@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.18.0 — 2026-12-10
+- Keep Siri to adding plans, answer to Wishy, ask for what a short command leaves out, and shape the plan form by kind
+
 ## 1.17.0 — 2026-12-06
 - Make verb labels, hints and examples fit everyday life in every language, and start Do plans as tasks
 

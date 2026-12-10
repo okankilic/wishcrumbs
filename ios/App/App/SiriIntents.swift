@@ -1,58 +1,9 @@
 import Foundation
 import AppIntents
 
-// Siri voice control: add, start and finish plans by voice. siri.md lists the phrases and explains the flow.
-// Every intent hands a command to SiriInbox, so the web app (src/App.tsx) does the work exactly as a tap would;
-// Start and Done open the app, Add saves without it. Strings live in Localizable.xcstrings, phrases in <lang>.lproj/AppShortcuts.strings.
-
-// MARK: - Reading plans
-
-// The few fields Siri needs from a stored plan
-struct StoredPlan {
-    let id: String
-    let title: String
-    let status: String
-    let startedAt: String?
-    let categoryId: String
-    let type: String
-
-    var isActive: Bool { status == "active" }
-    var isStarted: Bool { !(startedAt ?? "").isEmpty }
-}
-
-// Reads the plans the web app saves through @capacitor/filesystem: Directory.Data is the app's Documents folder
-enum PlanStore {
-    private static var fileURL: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("wishcrumbs_bucket_items_v1.json")
-    }
-
-    // In journal order; entries that can't be read are skipped
-    static func load() -> [StoredPlan] {
-        guard let data = try? Data(contentsOf: fileURL),
-              let list = try? JSONSerialization.jsonObject(with: data) as? [Any]
-        else { return [] }
-        return list.compactMap { entry in
-            guard let fields = entry as? [String: Any],
-                  let id = fields["id"] as? String,
-                  let title = (fields["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
-                  !title.isEmpty
-            else { return nil }
-            return StoredPlan(
-                id: id,
-                title: title,
-                status: fields["status"] as? String ?? "active",
-                startedAt: fields["startedAt"] as? String,
-                categoryId: fields["categoryId"] as? String ?? "",
-                type: fields["type"] as? String ?? "plan"
-            )
-        }
-    }
-
-    static func plan(id: String) -> StoredPlan? {
-        load().first { $0.id == id }
-    }
-}
+// Siri voice control: Siri is for input only, adding plans; starting and finishing happen in the app.
+// siri.md lists the phrases and explains the flow. AddPlanIntent hands a save command to SiriInbox without
+// opening the app, and the web app (src/App.tsx) saves it the next time it runs. Strings live in Localizable.xcstrings, phrases in <lang>.lproj/AppShortcuts.strings.
 
 // MARK: - Categories and kinds
 
@@ -80,66 +31,6 @@ enum PlanKind: String, AppEnum {
     ]
 }
 
-// MARK: - Plans as Siri entities
-
-@available(iOS 16.0, *)
-struct PlanEntity: AppEntity {
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Plan")
-    static let defaultQuery = PlanQuery()
-
-    let id: String
-    let title: String
-    let subtitle: String
-
-    var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "\(title)", subtitle: "\(subtitle)")
-    }
-
-    // The verb, plus Task or Routine (never Plan, like TypeBadge)
-    init(_ plan: StoredPlan) {
-        id = plan.id
-        title = plan.title
-        var parts: [String] = []
-        if let verb = PlanVerb(rawValue: plan.categoryId),
-           let label = PlanVerb.caseDisplayRepresentations[verb]?.title {
-            parts.append(String(localized: label))
-        }
-        if plan.type != "plan", let kind = PlanKind(rawValue: plan.type),
-           let label = PlanKind.caseDisplayRepresentations[kind]?.title {
-            parts.append(String(localized: label))
-        }
-        subtitle = parts.joined(separator: " · ")
-    }
-}
-
-@available(iOS 16.0, *)
-struct PlanQuery: EntityStringQuery {
-    func entities(for identifiers: [String]) async throws -> [PlanEntity] {
-        let wanted = Set(identifiers)
-        return PlanStore.load().filter { wanted.contains($0.id) }.map(PlanEntity.init)
-    }
-
-    func entities(matching string: String) async throws -> [PlanEntity] {
-        let needle = string.trimmingCharacters(in: .whitespacesAndNewlines)
-        return PlanStore.load()
-            .filter { $0.isActive && $0.title.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
-            .map(PlanEntity.init)
-    }
-
-    // Every unfinished plan, in journal order; Start narrows this through StartablePlans
-    func suggestedEntities() async throws -> [PlanEntity] {
-        PlanStore.load().filter(\.isActive).map(PlanEntity.init)
-    }
-}
-
-// Plans that can still be started: active and not on Now yet
-@available(iOS 16.0, *)
-struct StartablePlans: DynamicOptionsProvider {
-    func results() async throws -> [PlanEntity] {
-        PlanStore.load().filter { $0.isActive && !$0.isStarted }.map(PlanEntity.init)
-    }
-}
-
 // MARK: - Intents
 
 @available(iOS 16.0, *)
@@ -151,113 +42,65 @@ struct AddPlanIntent: AppIntent {
     // Plan titles stay private: Siri asks for Face ID / passcode first on a locked phone
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
+    // Optional so Siri asks for it inside perform(), after the category ("Wishy task" asks category, then title)
     @Parameter(title: "Plan", requestValueDialog: IntentDialog("What's the plan?"))
-    var planTitle: String
+    var planTitle: String?
 
-    @Parameter(title: "Category")
+    @Parameter(title: "Category", requestValueDialog: IntentDialog("Which category?"))
     var category: PlanVerb?
 
-    // Left out unless spoken, so the app saves on the verb's default kind (kindFor in src/data/categories.ts)
+    // Plan unless spoken: Siri never falls back to the verb's default kind
     @Parameter(title: "Kind")
     var kind: PlanKind?
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let title = planTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        var command = ["action": "save", "title": title]
-        if let kind { command["type"] = kind.rawValue }
-        if let category { command["categoryId"] = category.rawValue }
+        let kindValue = kind ?? .plan
+        var verb = category
+        // "Wishy <kind>" names no verb, so Siri asks for one; "Wishy <category>" and the general phrases don't ask
+        if kind != nil && verb == nil {
+            verb = try await $category.requestValue(IntentDialog("Which category?"))
+        }
+        var spoken = planTitle
+        if (spoken ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            spoken = try await $planTitle.requestValue(IntentDialog("What's the plan?"))
+        }
+        let title = (spoken ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if title.isEmpty {
+            throw $planTitle.needsValueError(IntentDialog("What's the plan?"))
+        }
+        var command = ["action": "save", "title": title, "type": kindValue.rawValue]
+        if let verb { command["categoryId"] = verb.rawValue }
         SiriInbox.push(command)
-        // Routines, Pay and Remember need a reminder (REMINDER_DEFAULTS), so the app opens the form for them instead
-        if kind == .routine || category == .pay || category == .remember {
+        // Routines need a reminder, so the app opens the form for them instead
+        if kindValue == .routine {
             return .result(dialog: "\"\(title)\" is waiting in Wishcrumbs for its reminder.")
         }
         return .result(dialog: "Added \"\(title)\" to your Trail.")
     }
 }
 
-@available(iOS 16.0, *)
-struct StartPlanIntent: AppIntent {
-    static let title: LocalizedStringResource = "Start a plan"
-    static let description: IntentDescription? = IntentDescription("Moves a plan to Now.")
-    static let openAppWhenRun = true
-    // Plan titles stay private: Siri asks for Face ID / passcode first on a locked phone
-    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-
-    @Parameter(
-        title: "Plan",
-        requestValueDialog: IntentDialog("Which plan do you want to start?"),
-        optionsProvider: StartablePlans()
-    )
-    var plan: PlanEntity
-
-    @MainActor
-    func perform() async throws -> some IntentResult & ProvidesDialog {
-        guard let current = PlanStore.plan(id: plan.id), current.isActive else {
-            return .result(dialog: "That plan isn't here anymore. Pick another?")
-        }
-        if current.isStarted {
-            return .result(dialog: "It's already on Now.")
-        }
-        // No confirm: the reply names the plan, so a misheard one is easy to spot
-        SiriInbox.push(["action": "start", "id": current.id])
-        return .result(dialog: "\"\(current.title)\" is on Now. Enjoy!")
-    }
-}
-
-@available(iOS 16.0, *)
-struct FinishPlanIntent: AppIntent {
-    static let title: LocalizedStringResource = "Mark a plan as done"
-    static let description: IntentDescription? = IntentDescription("Marks a plan as done and opens its reflection.")
-    static let openAppWhenRun = true
-    // Plan titles stay private: Siri asks for Face ID / passcode first on a locked phone
-    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
-
-    @Parameter(title: "Plan", requestValueDialog: IntentDialog("Which plan is done?"))
-    var plan: PlanEntity
-
-    @MainActor
-    func perform() async throws -> some IntentResult & ProvidesDialog {
-        guard let current = PlanStore.plan(id: plan.id), current.status != "archived" else {
-            return .result(dialog: "That plan isn't here anymore. Pick another?")
-        }
-        if current.status == "completed" {
-            return .result(dialog: "It's already done.")
-        }
-        // No confirm: the reply names the plan, so a misheard one is easy to spot
-        SiriInbox.push(["action": "finish", "id": current.id])
-        return .result(dialog: "\"\(current.title)\" is done. You did it!")
-    }
-}
-
 // MARK: - Phrases
 
-// Every phrase must name the app; the translations are in <lang>.lproj/AppShortcuts.strings
+// Every phrase must name the app; the translations are in <lang>.lproj/AppShortcuts.strings.
+// The app is bound with "in" (never "add … to <app>", which Siri reads as a Reminders list) and Reminders'
+// own wording ("add a task to", "mark … as done") is left out, so Siri doesn't hand the request to Reminders
+// or ask "Which app?". On iOS 17+ the app name also matches INAlternativeAppNames in Info.plist ("Wishy").
 @available(iOS 16.0, *)
 struct WishcrumbsShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: AddPlanIntent(),
             phrases: [
-                "Add a plan to \(.applicationName)",
+                "Add a plan in \(.applicationName)",
                 "New plan in \(.applicationName)",
-                "Add a \(\.$kind) to \(.applicationName)",
-                "Add a plan to \(\.$category) in \(.applicationName)",
-            ]
-        )
-        AppShortcut(
-            intent: StartPlanIntent(),
-            phrases: [
-                "Start a plan in \(.applicationName)",
-                "Start \(\.$plan) in \(.applicationName)",
-            ]
-        )
-        AppShortcut(
-            intent: FinishPlanIntent(),
-            phrases: [
-                "Mark a plan as done in \(.applicationName)",
-                "Mark \(\.$plan) as done in \(.applicationName)",
-                "\(\.$plan) is done in \(.applicationName)",
+                "\(.applicationName) new plan",
+                "New \(\.$kind) in \(.applicationName)",
+                "Plan to \(\.$category) in \(.applicationName)",
+                // One parameter per phrase is all Apple allows; Siri asks for what's left
+                "\(.applicationName) \(\.$kind)",
+                "\(.applicationName) new \(\.$kind)",
+                "\(.applicationName) \(\.$category)",
             ]
         )
     }

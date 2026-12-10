@@ -1,16 +1,11 @@
 /* Siri phrases (SiriIntents.swift, WishcrumbsShortcuts). Keys are the English phrases; siri.md lists them all */
 
 /* AddPlanIntent */
-"Add a plan to ${applicationName}" = "Plan zu ${applicationName} hinzufügen";
+"Add a plan in ${applicationName}" = "Plan in ${applicationName} eintragen";
 "New plan in ${applicationName}" = "Neuer Plan in ${applicationName}";
-"Add a ${kind} to ${applicationName}" = "${kind} zu ${applicationName} hinzufügen";
-"Add a plan to ${category} in ${applicationName}" = "Plan zu ${category} in ${applicationName} hinzufügen";
-
-/* StartPlanIntent */
-"Start a plan in ${applicationName}" = "Plan in ${applicationName} starten";
-"Start ${plan} in ${applicationName}" = "${plan} in ${applicationName} starten";
-
-/* FinishPlanIntent */
-"Mark a plan as done in ${applicationName}" = "Plan in ${applicationName} erledigen";
-"Mark ${plan} as done in ${applicationName}" = "${plan} in ${applicationName} erledigen";
-"${plan} is done in ${applicationName}" = "${plan} ist in ${applicationName} erledigt";
+"${applicationName} new plan" = "${applicationName} neuer Plan";
+"New ${kind} in ${applicationName}" = "${kind} in ${applicationName} anlegen";
+"Plan to ${category} in ${applicationName}" = "Plan zum ${category} in ${applicationName}";
+"${applicationName} ${kind}" = "${applicationName} ${kind}";
+"${applicationName} new ${kind}" = "${applicationName} ${kind} anlegen";
+"${applicationName} ${category}" = "${applicationName} ${category}";

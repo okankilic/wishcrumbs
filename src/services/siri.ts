@@ -2,11 +2,9 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { PLAN_TYPES, PlanType } from '../types';
 import { isNative } from './platform';
 
-// What Siri asked for. ios/App/App/SiriIntents.swift (App Intents) builds save, start and finish;
-// SiriListsHandler.swift (SiriKit Lists, no Shortcuts app needed) builds save and finish. siri.md lists the phrases
-export type VoiceCommand =
-  | { action: 'save'; title: string; categoryId?: string; type?: PlanType }
-  | { action: 'start' | 'finish'; id: string };
+// What Siri asked for. Siri is for input only: ios/App/App/SiriIntents.swift (App Intents) and
+// SiriListsHandler.swift (SiriKit Lists, no Shortcuts app needed) both build save. siri.md lists the phrases
+export type VoiceCommand = { action: 'save'; title: string; categoryId?: string; type?: PlanType };
 
 // Local native plugin: ios/App/App/SiriInboxPlugin.swift (iOS only; there's no Android side).
 // Commands wait natively until getPending takes them; voiceCommand only says that one has arrived.
@@ -14,7 +12,6 @@ export type SiriStatus = 'authorized' | 'denied' | 'restricted' | 'notDetermined
 
 interface SiriInboxPlugin {
   getPending(): Promise<{ items: Record<string, unknown>[] }>;
-  plansChanged(): Promise<void>;
   siriStatus(): Promise<{ status: SiriStatus }>;
   requestSiri(): Promise<{ status: SiriStatus }>;
   addListener(event: 'voiceCommand', cb: () => void): Promise<{ remove: () => Promise<void> }>;
@@ -34,10 +31,6 @@ function toCommand(raw: Record<string, unknown>): VoiceCommand | null {
     const title = str(raw.title);
     const type = PLAN_TYPES.find((p) => p === raw.type);
     return title ? { action, title, categoryId: str(raw.categoryId), type } : null;
-  }
-  if (action === 'start' || action === 'finish') {
-    const id = str(raw.id);
-    return id ? { action, id } : null;
   }
   return null;
 }
@@ -63,13 +56,7 @@ export function onVoiceCommand(cb: (command: VoiceCommand) => void): () => void 
   };
 }
 
-// Tells Siri the plan titles changed, so phrases that name a plan know the current ones
-export function notifyPlansChanged(): void {
-  if (!isSiriAvailable()) return;
-  SiriInbox.plansChanged().catch(() => {});
-}
-
-// Whether SiriKit ("Add buy milk to Wishcrumbs") may run; null off iOS
+// Whether SiriKit ("Add buy milk to Wishy") may run; null off iOS
 export async function getSiriStatus(): Promise<SiriStatus | null> {
   if (!isSiriAvailable()) return null;
   try {

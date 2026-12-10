@@ -25,7 +25,7 @@ import { ReminderWhenFields, fieldClass, fieldLabelClass } from './ReminderWhenF
 import { nextReminderDate, readReminderParts } from '../utils/reminderFields';
 import { reminderTime } from '../services/notifications';
 import { MessageKey, t, kindKey } from '../i18n';
-import { ALL_FORM_FIELDS, FormField, REMINDER_DEFAULTS, formFieldsFor, kindFor } from '../data/categories';
+import { ALL_FORM_FIELDS, FormField, REMINDER_DEFAULTS, formFieldsFor, kindFor, withExtraFields } from '../data/categories';
 import { rangeBounds } from '../utils/timeRange';
 import { toLocalDate, toLocalDateTime } from '../utils/localDate';
 
@@ -38,7 +38,7 @@ const MEDIA_LABELS: Record<string, { creator: MessageKey; creatorPlaceholder: Me
 
 // The repeat a plan's reminder must have, if any: the verb's default (Pay, Remember), else Daily for a routine
 const requiredRecurrence = (catId: string, type: PlanType): Exclude<RecurrenceType, 'none'> | undefined =>
-  REMINDER_DEFAULTS[catId] ?? (type === 'routine' ? 'daily' : undefined);
+  type === 'routine' ? REMINDER_DEFAULTS[catId] ?? 'daily' : undefined;
 
 // What the Until field can hold. The presets only exist in the form: each fills in a fixed date,
 // and Date is a date picked by hand. Every choice but Someday saves as Until with that date
@@ -198,7 +198,7 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
         setReminderDate(editingItem.reminder.date);
         setReminderRecurrence(storedRecurrence);
       } else if (requiredDefault) {
-        // Pay, Remember and routines always have a (repeating) reminder; an older one without gets the default
+        // Routines always have a repeating reminder; an older one without gets the default
         setEnableReminder(true);
         setReminderDate(nextReminderDate(requiredDefault, readReminderParts(editingItem.reminder?.date ?? '')));
         setReminderRecurrence(requiredDefault);
@@ -269,7 +269,7 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
   });
   useEffect(() => {
     baselineRef.current = snapshot;
-    setRevealed(hiddenWithValues(categoryId));
+    setRevealed(hiddenWithValues(categoryId, type));
   }, [baselineToken]);
 
   // Backdrop, Escape, X and Cancel all come through here
@@ -301,21 +301,22 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
       case 'budget': return enableBudget;
     }
   };
-  const hiddenWithValues = (catId: string) => {
-    const listed = formFieldsFor(catId);
+  const hiddenWithValues = (catId: string, kind: PlanType) => {
+    const listed = formFieldsFor(catId, kind);
     return ALL_FORM_FIELDS.filter((f) => !listed.includes(f) && hasValue(f));
   };
 
-  // The verb's own fields in its order, then any hidden field that holds a value, so nothing saved is out of sight
-  const listedFields = formFieldsFor(categoryId);
-  const visibleFields = [
-    ...listedFields,
-    ...ALL_FORM_FIELDS.filter((f) => !listedFields.includes(f) && (revealed.includes(f) || hasValue(f))),
-  ];
+  // The fields for this kind and verb, plus any hidden field that holds a value (so nothing saved is out of
+  // sight) in its usual place, so Notes stays last
+  const listedFields = formFieldsFor(categoryId, type);
+  const visibleFields = withExtraFields(
+    listedFields,
+    ALL_FORM_FIELDS.filter((f) => !listedFields.includes(f) && (revealed.includes(f) || hasValue(f))),
+  );
   const mediaLabels = MEDIA_LABELS[categoryId] ?? MEDIA_LABELS.watch;
   const selectedCategory = categories.find((c) => c.id === categoryId);
   const selectedHint = categoryHint(selectedCategory);
-  // Pay and Remember are about a date, and a routine repeats, so their reminder can't be switched off
+  // A routine repeats, so its reminder can't be switched off (Pay and Remember routines repeat monthly or yearly)
   const reminderRequired = Boolean(requiredRecurrence(categoryId, type));
 
   // A verb with a reminder default (Pay, Remember) or a routine requires the reminder, so switching to one
@@ -356,15 +357,16 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
     const nextType = autoTypeRef.current ? kindFor(next) : type;
     setType(nextType);
     const reminderOn = applyReminderRules(next, nextType);
-    setRevealed(hiddenWithValues(next).filter((f) => f !== 'reminder' || reminderOn));
+    setRevealed(hiddenWithValues(next, nextType).filter((f) => f !== 'reminder' || reminderOn));
   };
 
+  // The kind changes the form's fields too; ones the new kind hides stay while they hold a value
   const handleTypeChange = (next: PlanType) => {
     if (next === type) return;
     setType(next);
     autoTypeRef.current = false;
     const reminderOn = applyReminderRules(categoryId, next);
-    if (!reminderOn) setRevealed((prev) => prev.filter((f) => f !== 'reminder'));
+    setRevealed(hiddenWithValues(categoryId, next).filter((f) => f !== 'reminder' || reminderOn));
   };
 
   // A preset fills in its date, which stays editable; Someday clears it, Date keeps what's there

@@ -47,11 +47,11 @@ workflows:
             echo "Metadata.appintents is missing from the IPA, so Siri won't know the app's phrases"
             exit 1
           fi
-          for needle in AddPlanIntent StartPlanIntent FinishPlanIntent; do
+          for needle in AddPlanIntent; do
             if grep -q "$needle" "$ACTIONS"; then echo "Found: $needle"; else echo "Missing: $needle"; exit 1; fi
           done
           # The phrases' storage format isn't documented, so this one only reports
-          if grep -q "Add a plan to" "$ACTIONS"; then echo "Found the English phrases"; else echo "Note: phrase text not found in extract.actionsdata"; fi
+          if grep -q "Add a plan in" "$ACTIONS"; then echo "Found the English phrases"; else echo "Note: phrase text not found in extract.actionsdata"; fi
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:

@@ -10,17 +10,9 @@
 			<key>IntentExamples</key>
 			<array>
 				<string>Añade comprar leche a Wishcrumbs</string>
-				<string>Añade leche a mi lista Comprar en Wishcrumbs</string>
-				<string>Añade el alquiler a mi lista Pagar en Wishcrumbs</string>
-			</array>
-		</dict>
-		<dict>
-			<key>IntentName</key>
-			<string>INSetTaskAttributeIntent</string>
-			<key>IntentExamples</key>
-			<array>
-				<string>Marca comprar leche como hecho en Wishcrumbs</string>
-				<string>Marca llamar a mamá como hecho en Wishcrumbs</string>
+				<string>Añade comprar leche a Wishy</string>
+				<string>Añade leche a mi lista Comprar en Wishy</string>
+				<string>Añade el alquiler a mi lista Pagar en Wishy</string>
 			</array>
 		</dict>
 	</array>

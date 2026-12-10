@@ -10,17 +10,9 @@
 			<key>IntentExamples</key>
 			<array>
 				<string>Füge Milch kaufen zu Wishcrumbs hinzu</string>
-				<string>Füge Milch zu meiner Kaufen-Liste in Wishcrumbs hinzu</string>
-				<string>Füge Miete zu meiner Zahlen-Liste in Wishcrumbs hinzu</string>
-			</array>
-		</dict>
-		<dict>
-			<key>IntentName</key>
-			<string>INSetTaskAttributeIntent</string>
-			<key>IntentExamples</key>
-			<array>
-				<string>Markiere Milch kaufen in Wishcrumbs als erledigt</string>
-				<string>Markiere Mama anrufen in Wishcrumbs als erledigt</string>
+				<string>Füge Milch kaufen zu Wishy hinzu</string>
+				<string>Füge Milch zu meiner Kaufen-Liste in Wishy hinzu</string>
+				<string>Füge Miete zu meiner Zahlen-Liste in Wishy hinzu</string>
 			</array>
 		</dict>
 	</array>

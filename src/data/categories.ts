@@ -56,18 +56,21 @@ export const MERGED_VERBS: Record<string, string> = {
 // The plan form's fields after Category and Title. form-fields.md describes these; keep the two in sync
 export type FormField = 'until' | 'media' | 'notes' | 'link' | 'where' | 'prep' | 'steps' | 'reminder' | 'budget';
 
-// The full order, used for categories without their own shape (custom-* ones from older builds)
-export const ALL_FORM_FIELDS: FormField[] = ['until', 'media', 'notes', 'link', 'where', 'prep', 'steps', 'reminder', 'budget'];
+// The canonical order: every shape lists its fields in this order, and the form shows any extra field
+// (a hidden one holding a value) in its place here, so Notes stays last. Also the whole form for
+// categories without their own shape (custom-* ones from older builds)
+export const ALL_FORM_FIELDS: FormField[] = ['where', 'media', 'until', 'prep', 'steps', 'reminder', 'budget', 'link', 'notes'];
 
-// The few form layouts the verbs share; Notes always comes last
+// The few form layouts the verbs share, as a Plan's form; each keeps the ALL_FORM_FIELDS order, so Notes
+// always comes last. A Task's and a Routine's forms are trimmed from these (formFieldsFor)
 export type FieldShape = 'place' | 'media' | 'project' | 'errand' | 'date';
 
 export const FIELD_SHAPES: Record<FieldShape, FormField[]> = {
-  place: ['where', 'until', 'prep', 'steps', 'budget', 'reminder', 'link', 'notes'],
-  media: ['until', 'media', 'link', 'notes'],
-  project: ['until', 'prep', 'steps', 'budget', 'reminder', 'link', 'notes'],
+  place: ['where', 'until', 'prep', 'steps', 'reminder', 'budget', 'link', 'notes'],
+  media: ['media', 'until', 'link', 'notes'],
+  project: ['until', 'prep', 'steps', 'reminder', 'budget', 'link', 'notes'],
   errand: ['until', 'reminder', 'budget', 'link', 'notes'],
-  date: ['reminder', 'budget', 'link', 'notes'],
+  date: ['until', 'reminder', 'budget', 'link', 'notes'],
 };
 
 // Which shape each verb's form uses; fields outside it stay hidden unless they already hold a value
@@ -79,12 +82,41 @@ export const VERB_SHAPE: Record<string, FieldShape> = {
   pay: 'date', remember: 'date',
 };
 
-export const formFieldsFor = (categoryId: string): FormField[] => {
+// The fields a Routine keeps from its verb's shape, after its Reminder: an Until date doesn't fit something
+// that repeats, and ticked steps (prep or along the way) never untick for the next time
+const ROUTINE_FIELDS: FormField[] = ['where', 'media', 'budget', 'link', 'notes'];
+
+// The form's fields after Kind, Category and Title, in order. The kind decides how heavy the form is, the
+// verb which special fields it has: a Plan gets its verb's whole shape; a Task drops Before you start and
+// asks "when" first (Reminder right after Horizon, on every verb); a Routine starts with its Reminder
+export const formFieldsFor = (categoryId: string, type: PlanType = 'plan'): FormField[] => {
   const shape = VERB_SHAPE[categoryId];
-  return shape ? FIELD_SHAPES[shape] : ALL_FORM_FIELDS;
+  const base = shape ? FIELD_SHAPES[shape] : ALL_FORM_FIELDS;
+  if (type === 'routine') return ['reminder', ...base.filter((f) => ROUTINE_FIELDS.includes(f))];
+  if (type === 'task') {
+    const rest = base.filter((f) => f !== 'prep' && f !== 'reminder');
+    const at = rest.indexOf('until') + 1;
+    return [...rest.slice(0, at), 'reminder', ...rest.slice(at)];
+  }
+  return base;
 };
 
-// Verbs whose new plans start with the reminder on, repeating like this
+// Adds the fields a form shows only because they hold a value (`extras`) to its own list, each before the
+// first listed field that comes after it in ALL_FORM_FIELDS order, so Notes stays last. A Routine's Reminder
+// stays first
+export const withExtraFields = (listed: FormField[], extras: FormField[]): FormField[] => {
+  const rank = (f: FormField) => ALL_FORM_FIELDS.indexOf(f);
+  const start = listed[0] === 'reminder' ? 1 : 0;
+  const result = [...listed];
+  for (const extra of extras) {
+    if (result.includes(extra)) continue;
+    const at = result.findIndex((f, i) => i >= start && rank(f) > rank(extra));
+    result.splice(at === -1 ? result.length : at, 0, extra);
+  }
+  return result;
+};
+
+// Verbs whose new Routines start with the reminder repeating like this (other routines repeat daily)
 export const REMINDER_DEFAULTS: Record<string, Exclude<RecurrenceType, 'none'>> = {
   pay: 'monthly',
   remember: 'yearly',

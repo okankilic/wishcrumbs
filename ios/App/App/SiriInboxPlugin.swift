@@ -59,7 +59,6 @@ public class SiriInboxPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "SiriInbox"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "getPending", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "plansChanged", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "siriStatus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestSiri", returnType: CAPPluginReturnPromise)
     ]
@@ -102,12 +101,6 @@ public class SiriInboxPlugin: CAPPlugin, CAPBridgedPlugin {
             return item
         }
         call.resolve(["items": items])
-    }
-
-    // The web app saved its plans; phrases that name a plan ("Start <plan> in Wishcrumbs") pick up the new titles
-    @objc func plansChanged(_ call: CAPPluginCall) {
-        refreshShortcutParameters()
-        call.resolve()
     }
 
     // SiriKit (SiriListsHandler) only runs once the user allows it; Settings shows this and offers Enable

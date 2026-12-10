@@ -19,6 +19,12 @@
 	<array>
 		<dict>
 			<key>INAlternativeAppName</key>
+			<string>Wishy</string>
+			<key>INAlternativeAppNamePronunciationHint</key>
+			<string>wishy</string>
+		</dict>
+		<dict>
+			<key>INAlternativeAppName</key>
 			<string>Wish Crumbs</string>
 			<key>INAlternativeAppNamePronunciationHint</key>
 			<string>wish crumbs</string>
@@ -27,15 +33,13 @@
 	<key>INIntentsSupported</key>
 	<array>
 		<string>INAddTasksIntent</string>
-		<string>INSetTaskAttributeIntent</string>
 	</array>
 	<key>INIntentsRestrictedWhileLocked</key>
 	<array>
 		<string>INAddTasksIntent</string>
-		<string>INSetTaskAttributeIntent</string>
 	</array>
 	<key>NSSiriUsageDescription</key>
-	<string>Siri adds plans to Wishcrumbs and marks them done when you ask.</string>
+	<string>Siri adds plans to Wishcrumbs when you ask.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

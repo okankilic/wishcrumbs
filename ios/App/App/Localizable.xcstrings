@@ -1,50 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "\"%@\" is done. You did it!": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„%@“ ist erledigt. Geschafft!"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«%@» está hecho. ¡Lo lograste!"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bitti: \"%@\". Başardın!"
-          }
-        }
-      }
-    },
-    "\"%@\" is on Now. Enjoy!": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„%@“ ist jetzt bei Jetzt. Viel Freude!"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«%@» ya está en Ahora. ¡Disfrútalo!"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Şimdi'de: \"%@\". Keyfini çıkar!"
-          }
-        }
-      }
-    },
     "\"%@\" is waiting in Wishcrumbs for its reminder.": {
       "localizations": {
         "de": {
@@ -353,50 +309,6 @@
         }
       }
     },
-    "It's already done.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der ist schon erledigt."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ya está hecho."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zaten bitti."
-          }
-        }
-      }
-    },
-    "It's already on Now.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der ist schon bei Jetzt."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ya está en Ahora."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zaten Şimdi'de."
-          }
-        }
-      }
-    },
     "Kind": {
       "localizations": {
         "de": {
@@ -481,72 +393,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hazırla"
-          }
-        }
-      }
-    },
-    "Mark a plan as done": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plan als erledigt markieren"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marcar un plan como hecho"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Planı bitti olarak işaretle"
-          }
-        }
-      }
-    },
-    "Marks a plan as done and opens its reflection.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Markiert einen Plan als erledigt und öffnet deinen Rückblick."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marca un plan como hecho y abre tu reflexión."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bir planı bitti olarak işaretler ve düşüncelerini yazman için açar."
-          }
-        }
-      }
-    },
-    "Moves a plan to Now.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verschiebt einen Plan nach Jetzt."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pasa un plan a Ahora."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bir planı Şimdi'ye taşır."
           }
         }
       }
@@ -683,28 +529,6 @@
         }
       }
     },
-    "Start a plan": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plan starten"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empezar un plan"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plan başlat"
-          }
-        }
-      }
-    },
     "Task": {
       "localizations": {
         "de": {
@@ -723,28 +547,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Görev"
-          }
-        }
-      }
-    },
-    "That plan isn't here anymore. Pick another?": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diesen Plan gibt es nicht mehr. Magst du einen anderen wählen?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ese plan ya no está. ¿Eliges otro?"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu plan artık yok. Başka birini seçer misin?"
           }
         }
       }
@@ -815,46 +617,24 @@
         }
       }
     },
-    "Which plan do you want to start?": {
+    "Which category?": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Welchen Plan möchtest du starten?"
+            "value": "Welche Kategorie?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Qué plan quieres empezar?"
+            "value": "¿Qué categoría?"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hangi planı başlatmak istersin?"
-          }
-        }
-      }
-    },
-    "Which plan is done?": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Welcher Plan ist erledigt?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Qué plan está hecho?"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hangi plan bitti?"
+            "value": "Hangi kategori?"
           }
         }
       }

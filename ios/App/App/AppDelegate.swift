@@ -34,9 +34,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
     }
 
-    // SiriKit Lists ("Add buy milk to Wishcrumbs") is handled in the app itself; see SiriListsHandler.swift
+    // SiriKit Lists ("Add buy milk to Wishy") is handled in the app itself; see SiriListsHandler.swift
     func application(_ application: UIApplication, handlerFor intent: INIntent) -> Any? {
-        if intent is INAddTasksIntent || intent is INSetTaskAttributeIntent {
+        if intent is INAddTasksIntent {
             return SiriListsHandler()
         }
         return nil

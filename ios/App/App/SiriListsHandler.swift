@@ -1,12 +1,12 @@
 import Foundation
 import Intents
 
-// SiriKit Lists: "Add buy milk to Wishcrumbs", "Mark buy milk as completed in Wishcrumbs".
+// SiriKit Lists: "Add buy milk to Wishy". Siri is for adding plans only; starting and finishing happen in the app.
 // Unlike the App Intents (SiriIntents.swift), Siri handles these itself, so they work without the
 // Shortcuts app. They're handled in the app's own process (AppDelegate.application(_:handlerFor:)),
 // often with the app launched in the background, so they only queue commands on SiriInbox; the web
-// app saves the plan or marks it done the next time it runs. siri.md explains the flow.
-final class SiriListsHandler: NSObject, INAddTasksIntentHandling, INSetTaskAttributeIntentHandling {
+// app saves the plan the next time it runs. siri.md explains the flow.
+final class SiriListsHandler: NSObject, INAddTasksIntentHandling {
 
     // Verb ids, as in DEFAULT_CATEGORIES (src/data/categories.ts), with the English names Localizable.xcstrings translates.
     // The last ones are retired verbs (MERGED_VERBS), so an old "Workout" list still lands on the verb it merged into
@@ -46,16 +46,6 @@ final class SiriListsHandler: NSObject, INAddTasksIntentHandling, INSetTaskAttri
             modifiedDateComponents: nil,
             identifier: id
         )
-    }
-
-    // Active plans whose title matches what was said: exact matches first, else those containing it
-    private static func matchingPlans(_ spoken: String) -> (plans: [StoredPlan], exact: Bool) {
-        let needle = normalized(spoken)
-        guard !needle.isEmpty else { return ([], false) }
-        let active = PlanStore.load().filter(\.isActive)
-        let exact = active.filter { normalized($0.title) == needle }
-        if !exact.isEmpty { return (exact, true) }
-        return (active.filter { normalized($0.title).contains(needle) }, false)
     }
 
     // MARK: Add
@@ -98,61 +88,6 @@ final class SiriListsHandler: NSObject, INAddTasksIntentHandling, INSetTaskAttri
         if let list = intent.targetTaskList {
             response.modifiedTaskList = list
         }
-        completion(response)
-    }
-
-    // MARK: Done
-
-    private static func spokenTarget(_ intent: INSetTaskAttributeIntent) -> String? {
-        if let title = intent.targetTask?.title.spokenPhrase, !title.isEmpty { return title }
-        if let title = intent.taskTitle?.spokenPhrase, !title.isEmpty { return title }
-        return nil
-    }
-
-    func resolveTargetTask(for intent: INSetTaskAttributeIntent, with completion: @escaping (INTaskResolutionResult) -> Void) {
-        // A task Siri already picked from a disambiguation list carries the plan id
-        if let id = intent.targetTask?.identifier, let plan = PlanStore.plan(id: id), plan.isActive {
-            completion(INTaskResolutionResult.success(with: SiriListsHandler.task(plan.title, id: plan.id, status: .notCompleted)))
-            return
-        }
-        guard let spoken = SiriListsHandler.spokenTarget(intent) else {
-            completion(INTaskResolutionResult.needsValue())
-            return
-        }
-        let (plans, exact) = SiriListsHandler.matchingPlans(spoken)
-        switch plans.count {
-        case 0:
-            completion(INTaskResolutionResult.unsupported())
-        case 1:
-            // Done can't be undone, so a title that only partly matches is confirmed first
-            let task = SiriListsHandler.task(plans[0].title, id: plans[0].id, status: .notCompleted)
-            completion(exact ? INTaskResolutionResult.success(with: task) : INTaskResolutionResult.confirmationRequired(with: task))
-        default:
-            completion(INTaskResolutionResult.disambiguation(with: plans.prefix(8).map {
-                SiriListsHandler.task($0.title, id: $0.id, status: .notCompleted)
-            }))
-        }
-    }
-
-    func resolveStatus(for intent: INSetTaskAttributeIntent, with completion: @escaping (INTaskStatusResolutionResult) -> Void) {
-        if intent.status == .completed {
-            completion(INTaskStatusResolutionResult.success(with: .completed))
-        } else {
-            completion(INTaskStatusResolutionResult.unsupported())
-        }
-    }
-
-    func handle(intent: INSetTaskAttributeIntent, completion: @escaping (INSetTaskAttributeIntentResponse) -> Void) {
-        guard intent.status == .completed,
-              let id = intent.targetTask?.identifier,
-              let plan = PlanStore.plan(id: id), plan.isActive
-        else {
-            completion(INSetTaskAttributeIntentResponse(code: .failure, userActivity: nil))
-            return
-        }
-        SiriInbox.push(["action": "finish", "id": plan.id])
-        let response = INSetTaskAttributeIntentResponse(code: .success, userActivity: nil)
-        response.modifiedTask = SiriListsHandler.task(plan.title, id: plan.id, status: .completed)
         completion(response)
     }
 }

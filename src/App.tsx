@@ -32,7 +32,7 @@ import {
 } from './services/storage';
 import { LanguagePreference, getLocale, resolveLocale, setLocale, t, kindKey } from './i18n';
 import { deviceCurrency } from './data/currencies';
-import { REMINDER_DEFAULTS, kindFor } from './data/categories';
+import { kindFor } from './data/categories';
 import {
   playChimeSound,
   sendBrowserNotification,
@@ -42,7 +42,7 @@ import { saveAttachment, deleteAttachmentBlobs } from './services/attachments';
 import { syncNativeReminders, onReminderTapped } from './services/reminderScheduler';
 import { isNative, applyNativeTheme } from './services/platform';
 import { onSharedContent, toDraft } from './services/shareInbox';
-import { VoiceCommand, notifyPlansChanged, onVoiceCommand } from './services/siri';
+import { VoiceCommand, onVoiceCommand } from './services/siri';
 import { notify } from './services/dialogs';
 import { photoKey } from './utils/photoKey';
 import { isInMoments } from './utils/moments';
@@ -196,7 +196,7 @@ export default function App() {
   useEffect(() => {
     if (!isHydrated) return;
     // Siri reads the saved file, so it hears about new titles once the write has landed
-    saveBucketItems(items).then(notifyPlansChanged);
+    saveBucketItems(items);
     syncNativeReminders(items);
     // The OS notification text is fixed when scheduled, so a language change re-schedules too
   }, [items, isHydrated, locale]);
@@ -447,33 +447,24 @@ export default function App() {
     }
   };
 
-  // Siri's commands run as soon as the journal is loaded, with no confirm (Siri's reply names the plan)
+  // Siri only adds plans; each one is saved as soon as the journal is loaded
   useEffect(() => {
     if (!isHydrated || pendingVoice.length === 0) return;
     const [command, ...rest] = pendingVoice;
     setPendingVoice(rest);
-    if (command.action === 'save') {
-      // Saved without the form, so plans that need a reminder (Pay, Remember, routines) open the form instead
-      const { title, type } = command;
-      const categoryId = command.categoryId ?? 'do';
-      if (REMINDER_DEFAULTS[categoryId] || type === 'routine') {
-        setQueuedDrafts((prev) => [...prev, { title, categoryId, type }]);
-      } else {
-        createItem({ title, categoryId, type });
-        notify(t('siri.added', { title }), 'success', {
-          action: { label: t('actions.open'), onAction: () => setCurrentTab('feed') },
-        });
-      }
-      return;
+    // Saved without the form, so routines (which need a reminder: a spoken Routine, or SiriKit's Pay and
+    // Remember, which send no kind) open the form instead
+    const { title, type } = command;
+    const categoryId = command.categoryId ?? 'do';
+    if ((type ?? kindFor(categoryId)) === 'routine') {
+      setQueuedDrafts((prev) => [...prev, { title, categoryId, type }]);
+    } else {
+      createItem({ title, categoryId, type });
+      notify(t('siri.added', { title }), 'success', {
+        action: { label: t('actions.open'), onAction: () => setCurrentTab('feed') },
+      });
     }
-    const item = items.find((i) => i.id === command.id);
-    if (!item) {
-      notify(t('siri.missing'), 'info');
-      return;
-    }
-    if (command.action === 'start') handleStart(item);
-    else handleToggleComplete(item);
-  }, [pendingVoice, items, isHydrated]);
+  }, [pendingVoice, isHydrated]);
 
   // Applies a change to one of an item's checklists (steps or prep), working from the latest copy so quick taps don't undo each other
   const updateSteps = (id: string, change: (steps: WishStep[]) => WishStep[], list: StepListKey = 'steps') => {

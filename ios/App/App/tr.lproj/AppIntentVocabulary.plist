@@ -10,17 +10,9 @@
 			<key>IntentExamples</key>
 			<array>
 				<string>Wishcrumbs'a süt al ekle</string>
-				<string>Wishcrumbs'ta Al listeme süt ekle</string>
-				<string>Wishcrumbs'ta Öde listeme kira ekle</string>
-			</array>
-		</dict>
-		<dict>
-			<key>IntentName</key>
-			<string>INSetTaskAttributeIntent</string>
-			<key>IntentExamples</key>
-			<array>
-				<string>Wishcrumbs'ta süt al tamamlandı olarak işaretle</string>
-				<string>Wishcrumbs'ta annemi ara bitti olarak işaretle</string>
+				<string>Wishy'ye süt al ekle</string>
+				<string>Wishy'de Al listeme süt ekle</string>
+				<string>Wishy'de Öde listeme kira ekle</string>
 			</array>
 		</dict>
 	</array>

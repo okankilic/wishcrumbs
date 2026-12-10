@@ -1,6 +1,6 @@
 {
   "name": "Wishcrumbs",
-  "description": "An editorial mobile plan and reminder journal to store, organize, and remind the things you want to do across Go, Have, Buy, Remember, Read, and Watch.",
+  "description": "Wishcrumbs is your external memory for life. Capture what you want to do, organize what you need to do, build routines that matter and keep the memories you want to revisit.",
   "requestFramePermissions": ["notifications"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
