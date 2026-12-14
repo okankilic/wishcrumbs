@@ -17,6 +17,10 @@
   --color-positive: #4A6B56;   /* done and spent text and icons */
   --color-danger: #B91C1C;      /* delete and reset text and icons */
   --color-switch-on: #4A6B56;   /* switch track when on */
+  /* Kind accents (branding.md): Honey for tasks, Sage for routines, Lavender for Moments; deepened for text */
+  --color-task: #8A5A12;
+  --color-routine: #4F6B45;
+  --color-memory: #6E5A8A;
 }
 
 @layer base {
@@ -48,6 +52,9 @@
       --color-positive: #B4CFA8;
       --color-danger: #FFB3A7;
       --color-switch-on: #7FAE8E;
+      --color-task: #E9BD78;
+      --color-routine: #B4C9A9;
+      --color-memory: #C9B8DA;
       --category-lift: 55%;
       --item-shadow: 0 1px 3px rgb(0 0 0 / 0.45), 0 6px 18px rgb(0 0 0 / 0.3);
       color-scheme: dark;
@@ -69,6 +76,9 @@
     --color-positive: #B4CFA8;
     --color-danger: #FFB3A7;
     --color-switch-on: #7FAE8E;
+    --color-task: #E9BD78;
+    --color-routine: #B4C9A9;
+    --color-memory: #C9B8DA;
     --category-lift: 55%;
     --item-shadow: 0 1px 3px rgb(0 0 0 / 0.45), 0 6px 18px rgb(0 0 0 / 0.3);
     color-scheme: dark;

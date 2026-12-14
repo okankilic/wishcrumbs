@@ -16,7 +16,7 @@ export const TypeBadge: React.FC<{ type?: PlanType }> = ({ type }) => {
   if (!type || type === 'plan') return null;
   const Icon = type === 'routine' ? Repeat : SquareCheck;
   return (
-    <span className="shrink-0 flex items-center gap-1 font-mono-journal text-[11px] text-ink/55">
+    <span className={`shrink-0 flex items-center gap-1 font-mono-journal text-[11px] ${type === 'routine' ? 'text-routine' : 'text-task'}`}>
       <Icon aria-hidden className="w-3 h-3" />
       <span>{t(TYPE_LABEL[type])}</span>
     </span>

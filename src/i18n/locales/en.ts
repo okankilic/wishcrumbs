@@ -104,7 +104,7 @@ export const en = {
   // Empty states
   "empty.clearHint": "Or clear the filters to see the rest.",
   "empty.clearLabel": "Clear search and category",
-  "empty.journalTitle": "Ready for your next plan",
+  "empty.journalTitle": "What would you like to do?",
   "empty.journalHint": "Tap New to add one.",
   "empty.nowTitle": "Ready when you are",
   "empty.nowHint": "Tap {icon} on any of your plans to start it.",
@@ -112,7 +112,7 @@ export const en = {
   "empty.horizonHint": "Add a plan and it shows up here, dated ones first.",
   "empty.horizonRangeTitle": "{range} is all clear",
   "empty.horizonRangeHint": "Try another time range to see more.",
-  "empty.momentsTitle": "Your moments start here",
+  "empty.momentsTitle": "What would you like to remember?",
   "empty.momentsHint": "Tap {icon} on a plan when it's done to keep the moment.",
   "empty.momentsHiddenTitle": "Your moments are tucked away",
   "empty.momentsHiddenHint": "They're all tucked away. Open one below to bring it back to your timeline.",
@@ -213,7 +213,7 @@ export const en = {
   "drawer.rated": "Rated {rating} of 5",
 
   // Form
-  "form.subtitle.plan": "What's your next plan?",
+  "form.subtitle.plan": "What have you been wanting to do?",
   "form.subtitle.task": "What needs doing?",
   "form.subtitle.routine": "What do you want to keep up?",
   "form.untitled.plan": "Untitled plan",
@@ -319,7 +319,7 @@ export const en = {
   "milestone.title.plan": "Plan done",
   "milestone.title.task": "Task done",
   "milestone.title.routine": "Routine done",
-  "milestone.subtitle": "Look what you did:",
+  "milestone.subtitle": "You made it happen:",
   "milestone.rating": "How did it feel?",
   "milestone.stars": { one: "{count} star", other: "{count} stars" },
   "milestone.note": "A note for future you",

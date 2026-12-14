@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.19.0 — 2026-12-14
+- Merge the two brand briefs into one and bring the app's copy and kind colours in line with it
+
 ## 1.18.0 — 2026-12-10
 - Keep Siri to adding plans, answer to Wishy, ask for what a short command leaves out, and shape the plan form by kind
 

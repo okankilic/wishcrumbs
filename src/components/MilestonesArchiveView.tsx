@@ -86,7 +86,7 @@ export const MilestonesArchiveView: React.FC<MilestonesArchiveViewProps> = ({
       ) : (
         <div className="relative pl-8">
           {/* Timeline rail */}
-          <div aria-hidden className="absolute left-3 top-2 bottom-2 w-px bg-ink/15" />
+          <div aria-hidden className="absolute left-3 top-2 bottom-2 w-px bg-memory/30" />
 
           <div className="space-y-8">
             {monthGroups.map((group) => (
@@ -95,7 +95,7 @@ export const MilestonesArchiveView: React.FC<MilestonesArchiveViewProps> = ({
                 <div className="relative flex items-baseline gap-2">
                   <span
                     aria-hidden
-                    className="absolute -left-[23.5px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-ink ring-4 ring-page"
+                    className="absolute -left-[23.5px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-memory ring-4 ring-page"
                   />
                   <h3 className="font-serif-journal text-lg font-medium text-ink">{group.label}</h3>
                   <span className="font-mono text-[11px] text-ink/50">{group.items.length}</span>
