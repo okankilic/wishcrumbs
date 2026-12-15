@@ -10,6 +10,7 @@ import { EmptyState } from './EmptyState';
 import { formatDate, t } from '../i18n';
 import { tRich } from '../i18n/rich';
 import { TypeBadge } from './PlanTypeControls';
+import { CARD_BOX, CARD_CATEGORY, CARD_META, CARD_TITLE } from './typography';
 
 interface InProgressViewProps {
   items: BucketItem[];
@@ -100,7 +101,7 @@ export const InProgressView: React.FC<InProgressViewProps> = ({
             tabIndex={-1}
             data-item-id={item.id}
             onClick={() => onSelect(item)}
-            className={`bg-card border rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 space-y-1 cursor-pointer shadow-[var(--item-shadow)] hover:border-ink/25 transition-all duration-300 focus:outline-none ${
+            className={`bg-card border ${CARD_BOX} cursor-pointer hover:border-ink/25 transition-all duration-300 focus:outline-none ${
               item.id === focusId ? 'border-accent/50 ring-2 ring-accent/60' : 'border-ink/12'
             }`}
           >
@@ -113,20 +114,20 @@ export const InProgressView: React.FC<InProgressViewProps> = ({
                 {renderCategoryIcon(cat?.icon || item.categoryId, 'w-3.5 h-3.5')}
               </span>
               <div className="flex-1 flex items-baseline gap-1.5 min-w-0">
-                <span className="shrink-0 text-[11px] uppercase tracking-wider text-ink/60 font-semibold leading-tight">
+                <span className={CARD_CATEGORY}>
                   {categoryLabel(cat, item.categoryId)}
                 </span>
                 <TypeBadge type={item.type} />
               </div>
             </div>
 
-            <h3 className="font-serif-journal text-[15px] sm:text-base font-medium tracking-tight text-ink leading-snug">
+            <h3 className={CARD_TITLE}>
               {item.title}
             </h3>
 
             {/* Since + Spent + Location */}
             {(sinceStr || spent || item.location?.name) && (
-              <div className="flex items-center gap-2 text-[11px] text-ink/55 min-w-0">
+              <div className={`flex items-center gap-2 ${CARD_META} min-w-0`}>
                 {sinceStr && (
                   <span className="font-mono-journal shrink-0">
                     {t('now.since', { date: sinceStr })} · {t('now.days', { count: days })}

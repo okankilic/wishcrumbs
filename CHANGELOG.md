@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.20.1 — 2026-12-15
+- Give every tab the same card and header font sizes, so Moments no longer looks bigger
+
 ## 1.20.0 — 2026-12-15
 - Make "Your external memory for life" the tagline in every language
 

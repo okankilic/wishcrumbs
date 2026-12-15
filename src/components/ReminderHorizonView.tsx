@@ -9,6 +9,7 @@ import { horizonSlot } from '../utils/targetDate';
 import { TimeRange, rangeLabel } from '../utils/timeRange';
 import { MessageKey, formatDate, formatDateTime, formatTime, t } from '../i18n';
 import { TypeBadge } from './PlanTypeControls';
+import { CARD_BOX, CARD_CATEGORY, CARD_TITLE, SECTION_COUNT, SECTION_HEADING } from './typography';
 
 interface ReminderHorizonViewProps {
   items: BucketItem[];
@@ -139,7 +140,7 @@ export const ReminderHorizonView: React.FC<ReminderHorizonViewProps> = ({
         {schedule && <div className="text-[11px] leading-5 mb-1.5 truncate">{schedule}</div>}
         <article
           onClick={() => onSelect(item)}
-          className={`border rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 space-y-1 cursor-pointer shadow-[var(--item-shadow)] transition-all duration-150 ${
+          className={`border ${CARD_BOX} cursor-pointer transition-all duration-150 ${
             tone === 'due'
               ? 'bg-warm border-alert/30 hover:border-alert/50'
               : 'bg-card border-ink/12 hover:border-ink/25'
@@ -154,13 +155,13 @@ export const ReminderHorizonView: React.FC<ReminderHorizonViewProps> = ({
               {renderCategoryIcon(cat?.icon || item.categoryId, 'w-3.5 h-3.5')}
             </span>
             <div className="flex-1 flex items-baseline gap-1.5 min-w-0">
-              <span className="shrink-0 text-[11px] uppercase tracking-wider text-ink/60 font-semibold leading-tight">
+              <span className={CARD_CATEGORY}>
                 {categoryLabel(cat, item.categoryId)}
               </span>
               <TypeBadge type={item.type} />
             </div>
           </div>
-          <h4 className="font-serif-journal text-[15px] sm:text-base font-medium tracking-tight text-ink leading-snug line-clamp-2">
+          <h4 className={`${CARD_TITLE} line-clamp-2`}>
             {item.title}
           </h4>
           {extras && <div className="pt-1">{extras}</div>}
@@ -258,10 +259,10 @@ export const ReminderHorizonView: React.FC<ReminderHorizonViewProps> = ({
                     aria-hidden
                     className="absolute -left-[23.5px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-ink ring-4 ring-page"
                   />
-                  <h3 className="text-xs uppercase tracking-wider font-semibold text-ink/70">
+                  <h3 className={SECTION_HEADING}>
                     {group.label}
                   </h3>
-                  <span className="font-mono text-[11px] text-ink/50">{group.items.length}</span>
+                  <span className={SECTION_COUNT}>{group.items.length}</span>
                 </div>
 
                 {group.items.map((item) =>
@@ -290,10 +291,10 @@ export const ReminderHorizonView: React.FC<ReminderHorizonViewProps> = ({
                     aria-hidden
                     className="absolute -left-[23.5px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-ink/40 ring-4 ring-page"
                   />
-                  <h3 className="text-xs uppercase tracking-wider font-semibold text-ink/70">
+                  <h3 className={SECTION_HEADING}>
                     {t('when.someday')}
                   </h3>
-                  <span className="font-mono text-[11px] text-ink/50">{somedayItems.length}</span>
+                  <span className={SECTION_COUNT}>{somedayItems.length}</span>
                 </div>
 
                 {somedayItems.map((item) =>

@@ -9,6 +9,7 @@ import { EmptyState } from './EmptyState';
 import { formatDate, t } from '../i18n';
 import { tRich } from '../i18n/rich';
 import { TypeBadge } from './PlanTypeControls';
+import { CARD_BOX, CARD_CATEGORY, CARD_META, CARD_TITLE, SECTION_COUNT, SECTION_HEADING } from './typography';
 import { isInMoments, isHiddenFromMoments } from '../utils/moments';
 
 interface MilestonesArchiveViewProps {
@@ -97,8 +98,8 @@ export const MilestonesArchiveView: React.FC<MilestonesArchiveViewProps> = ({
                     aria-hidden
                     className="absolute -left-[23.5px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-memory ring-4 ring-page"
                   />
-                  <h3 className="font-serif-journal text-lg font-medium text-ink">{group.label}</h3>
-                  <span className="font-mono text-[11px] text-ink/50">{group.items.length}</span>
+                  <h3 className={SECTION_HEADING}>{group.label}</h3>
+                  <span className={SECTION_COUNT}>{group.items.length}</span>
                 </div>
 
                 {group.items.map((item) => {
@@ -120,29 +121,29 @@ export const MilestonesArchiveView: React.FC<MilestonesArchiveViewProps> = ({
                         style={{ backgroundColor: categoryColor(cat?.accentColor || '#4A6B56') }}
                       />
                       {dateStr && (
-                        <div className="font-mono text-[11px] text-ink/55 mb-1.5 leading-5">{dateStr}</div>
+                        <div className={`font-mono ${CARD_META} mb-1.5 leading-5`}>{dateStr}</div>
                       )}
-                      <div
+                      <article
                         onClick={() => onSelect(item)}
-                        className="bg-card border border-ink/12 rounded-2xl p-5 shadow-xs hover:border-ink/25 transition-all cursor-pointer"
+                        className={`bg-card border border-ink/12 ${CARD_BOX} hover:border-ink/25 transition-all cursor-pointer`}
                       >
                         <div>
-                          {/* Top unboxed metadata */}
-                          <div className="flex items-center justify-between text-xs text-ink/60 mb-2">
-                            <div className="flex items-center gap-1.5 font-medium">
-                              <span
-                                className="flex items-center gap-1.5 font-semibold"
-                                style={{ color: categoryColor(cat?.accentColor || '#4A6B56') }}
-                              >
-                                {renderCategoryIcon(cat?.icon || item.categoryId, 'w-3.5 h-3.5')}
-                                <span>{categoryLabel(cat, item.categoryId)}</span>
-                              </span>
+                          {/* Icon | Category (same as ItemRow), stars on the right */}
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className="shrink-0"
+                              style={{ color: categoryColor(cat?.accentColor || '#4A6B56') }}
+                            >
+                              {renderCategoryIcon(cat?.icon || item.categoryId, 'w-3.5 h-3.5')}
+                            </span>
+                            <div className="flex-1 flex items-baseline gap-1.5 min-w-0">
+                              <span className={CARD_CATEGORY}>{categoryLabel(cat, item.categoryId)}</span>
                               <TypeBadge type={item.type} />
                               <StepCount steps={item.steps} />
                             </div>
 
                             {(item.completionRating ?? 0) > 0 && (
-                              <div className="flex items-center gap-0.5 text-accent">
+                              <div className="shrink-0 flex items-center gap-0.5 text-accent">
                                 {Array.from({ length: item.completionRating! }).map((_, i) => (
                                   <Star key={i} className="w-3 h-3 fill-current" />
                                 ))}
@@ -151,13 +152,13 @@ export const MilestonesArchiveView: React.FC<MilestonesArchiveViewProps> = ({
                           </div>
 
                           {/* Title */}
-                          <h4 className="font-serif-journal text-lg font-medium text-ink leading-snug">
+                          <h4 className={`${CARD_TITLE} mt-1`}>
                             {item.title}
                           </h4>
 
                           {/* Reflection quote */}
                           {item.completionReflection ? (
-                            <div className="mt-3 p-3 rounded-xl bg-paper border border-ink/8 relative">
+                            <div className="mt-2 p-3 rounded-xl bg-paper border border-ink/8 relative">
                               <Quote className="w-3.5 h-3.5 text-positive/40 absolute top-2.5 left-2.5" />
                               <p className="font-serif-journal text-xs text-ink/80 italic pl-5 leading-relaxed">
                                 “{item.completionReflection}”
@@ -171,7 +172,7 @@ export const MilestonesArchiveView: React.FC<MilestonesArchiveViewProps> = ({
 
                           {/* Optional photo */}
                           {item.photos && item.photos.length > 0 && (
-                            <div className="mt-3 overflow-hidden rounded-xl border border-ink/10 aspect-[16/9] max-h-40 bg-paper-deep">
+                            <div className="mt-2 overflow-hidden rounded-xl border border-ink/10 aspect-[16/9] max-h-40 bg-paper-deep">
                               <img
                                 src={item.photos[0]}
                                 alt={item.title}
@@ -188,19 +189,16 @@ export const MilestonesArchiveView: React.FC<MilestonesArchiveViewProps> = ({
                           />
                         </div>
 
-                        <div className="mt-2">
-                          <ItemActions
-                            item={item}
-                            onToggleComplete={onToggleComplete}
-                            onDelete={onDelete}
-                            onAddPhoto={onAddPhoto}
-                            onAddAttachment={onAddAttachment}
-                            onAddExpense={onAddExpense}
-                            onEdit={onEdit}
-                            className="-mx-3 -mb-3"
-                          />
-                        </div>
-                      </div>
+                        <ItemActions
+                          item={item}
+                          onToggleComplete={onToggleComplete}
+                          onDelete={onDelete}
+                          onAddPhoto={onAddPhoto}
+                          onAddAttachment={onAddAttachment}
+                          onAddExpense={onAddExpense}
+                          onEdit={onEdit}
+                        />
+                      </article>
                     </div>
                   );
                 })}
@@ -214,10 +212,10 @@ export const MilestonesArchiveView: React.FC<MilestonesArchiveViewProps> = ({
       {hiddenItems.length > 0 && (
         <section className="bg-card border border-ink/10 rounded-2xl">
           <div className="flex items-center justify-between gap-3 pl-4 pr-2">
-            <span className="flex items-center gap-2 text-xs text-ink/60">
+            <span className={`flex items-center gap-2 ${SECTION_HEADING}`}>
               <EyeOff className="w-3.5 h-3.5" />
               <span>{t('moments.hidden')}</span>
-              <span className="font-mono text-[11px] text-ink/50">{hiddenItems.length}</span>
+              <span className={`${SECTION_COUNT} font-normal`}>{hiddenItems.length}</span>
             </span>
             <button
               type="button"

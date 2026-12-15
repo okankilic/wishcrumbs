@@ -7,6 +7,7 @@ import { TimeRange, rangeLabel } from '../utils/timeRange';
 import { BucketItem, CategoryDefinition } from '../types';
 import { EmptyState } from './EmptyState';
 import { MessageKey, formatDate, t } from '../i18n';
+import { SECTION_COUNT, SECTION_HEADING } from './typography';
 
 interface VaultViewProps {
   items: BucketItem[];
@@ -114,7 +115,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
       {/* Summary per category */}
       {summaries.length > 0 && (
         <section className="space-y-4">
-          <h3 className="font-serif-journal text-lg font-medium text-ink">{t('vault.summary')}</h3>
+          <h3 className={SECTION_HEADING}>{t('vault.summary')}</h3>
           <ul className="bg-card border border-ink/10 rounded-2xl divide-y divide-ink/8">
             {summaries.map((s) => {
               const cat = categories.find((c) => c.id === s.categoryId);
@@ -162,9 +163,9 @@ export const VaultView: React.FC<VaultViewProps> = ({
       {/* The picked category's plans, by status */}
       {groups.map((group) => (
         <section key={group.status} className="space-y-2">
-          <div className="flex items-center gap-2 text-xs text-ink/60">
+          <div className={`flex items-center gap-2 ${SECTION_HEADING}`}>
             <span>{group.label}</span>
-            <span className="font-mono text-[11px] text-ink/50">{group.items.length}</span>
+            <span className={`${SECTION_COUNT} font-normal`}>{group.items.length}</span>
           </div>
           <ul className="bg-card border border-ink/10 rounded-2xl divide-y divide-ink/8">
             {group.items.map((item) => {

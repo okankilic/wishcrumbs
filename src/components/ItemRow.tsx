@@ -4,6 +4,7 @@ import { renderCategoryIcon, categoryColor, categoryLabel } from '../utils/categ
 import { ItemActions } from './ItemActions';
 import { StepCount } from './StepList';
 import { TypeBadge } from './PlanTypeControls';
+import { CARD_BOX, CARD_CATEGORY, CARD_TITLE } from './typography';
 
 interface ItemRowProps {
   item: BucketItem;
@@ -28,7 +29,7 @@ export const ItemRow: React.FC<ItemRowProps> = ({
   return (
     <article
       onClick={() => onSelect(item)}
-      className={`group relative bg-card border rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 space-y-1 transition-all duration-150 cursor-pointer shadow-[var(--item-shadow)] hover:border-ink/25 ${
+      className={`group relative bg-card border ${CARD_BOX} transition-all duration-150 cursor-pointer hover:border-ink/25 ${
         isCompleted
           ? 'border-ink/8 bg-paper/60 opacity-75'
           : 'border-ink/12'
@@ -43,7 +44,7 @@ export const ItemRow: React.FC<ItemRowProps> = ({
           {renderCategoryIcon(categoryDef?.icon || item.categoryId, 'w-3.5 h-3.5')}
         </span>
         <div className="flex-1 flex items-baseline gap-1.5 min-w-0">
-          <span className="shrink-0 text-[11px] uppercase tracking-wider text-ink/60 font-semibold leading-tight">
+          <span className={CARD_CATEGORY}>
             {categoryName}
           </span>
           <TypeBadge type={item.type} />
@@ -55,7 +56,7 @@ export const ItemRow: React.FC<ItemRowProps> = ({
 
       {/* Primary Wish Title */}
       <h3
-        className={`font-serif-journal text-[15px] sm:text-base font-medium tracking-tight text-ink leading-snug transition-colors ${
+        className={`${CARD_TITLE} transition-colors ${
           isCompleted ? 'line-through text-ink/40' : ''
         }`}
       >
