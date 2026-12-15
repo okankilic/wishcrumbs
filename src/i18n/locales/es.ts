@@ -2,7 +2,7 @@ import { Catalog } from './en';
 
 // Spanish: informal "tú", one word per button, "plan" for every item
 export const es: Catalog = {
-  "brand.tagline": "Tu vida, pieza a pieza",
+  "brand.tagline": "Tu memoria externa para la vida",
   "boot.failedTitle": "Tu diario no se abrió esta vez",
   "boot.failedHint": "Tus planes siguen guardados en este dispositivo. ¿Lo intentas de nuevo?",
 

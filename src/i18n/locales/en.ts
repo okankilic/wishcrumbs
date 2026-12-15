@@ -6,7 +6,7 @@ export type Entry = string | { one?: string; other: string };
 
 export const en = {
   // Brand and boot
-  "brand.tagline": "Your life, piece by piece",
+  "brand.tagline": "Your external memory for life",
   "boot.failedTitle": "Your journal didn't open this time",
   "boot.failedHint": "Your plans are still saved on this device. Try again?",
 

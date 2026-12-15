@@ -2,7 +2,7 @@ import { Catalog } from './en';
 
 // German: informal "du", one word per button, "Plan" for every item
 export const de: Catalog = {
-  "brand.tagline": "Dein Leben, Stück für Stück",
+  "brand.tagline": "Dein externes Gedächtnis fürs Leben",
   "boot.failedTitle": "Dein Tagebuch ließ sich gerade nicht öffnen",
   "boot.failedHint": "Deine Pläne sind weiter auf diesem Gerät gespeichert. Nochmal versuchen?",
 

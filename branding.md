@@ -5,8 +5,8 @@
 **Last updated:** 2026-12-12  
 **Status:** Working brand direction; use as the current source of truth unless the product owner explicitly changes it.
 
-> **Core positioning:** Wishcrumbs is your external memory for life.  
-> **Tagline:** Your life, piece by piece.  
+> **Tagline and positioning:** Your external memory for life.  
+> **Campaign line:** Your life, piece by piece.  
 > **Brand idea:** Little things make a life.
 
 ---
@@ -248,12 +248,13 @@ A blend of **The Explorer** (encourages discovery and new experiences) and **The
 ## 8. Messaging system
 
 ### Primary tagline
-**Your life, piece by piece.**
+**Your external memory for life.**
 
 ### Supporting brand line
 **Little things make a life.**
 
 ### Supporting messages
+- Your life, piece by piece. (campaign line and website headline)
 - Remember what matters.
 - Make room for what you want.
 - From little wishes to lived experiences.
@@ -532,7 +533,8 @@ If the answer is yes, it is probably right for Wishcrumbs.
 | Brand name | **Wishcrumbs** |
 | Product positioning | **Your external memory for life** |
 | Practical category | Personal life organiser |
-| Primary tagline | **Your life, piece by piece.** |
+| Primary tagline | **Your external memory for life.** |
+| Campaign line | Your life, piece by piece. |
 | Supporting brand idea | **Little things make a life.** |
 | Brand promise | Never lose track of the things that make your life yours. |
 | Umbrella record term | Crumb (recommended; validate with users; the app says "plan") |
@@ -549,7 +551,7 @@ Wishcrumbs is a personal external memory for life. It brings together little wis
 
 It helps people capture what matters, act on their intentions and preserve the moments that make their lives their own.
 
-**Your life, piece by piece.**
+**Your external memory for life.**
 
 ---
 

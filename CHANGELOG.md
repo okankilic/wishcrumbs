@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.20.0 — 2026-12-15
+- Make "Your external memory for life" the tagline in every language
+
 ## 1.19.0 — 2026-12-14
 - Merge the two brand briefs into one and bring the app's copy and kind colours in line with it
 

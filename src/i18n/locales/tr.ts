@@ -4,7 +4,7 @@ import { Catalog } from './en';
 // suffix ("{title}" is quoted, dates follow "tarihine kadar"), so they read right with any value.
 // Turkish has a single plural form, so plural entries only set `other`.
 export const tr: Catalog = {
-  "brand.tagline": "Hayatın, parça parça",
+  "brand.tagline": "Hayatın için dış hafızan",
   "boot.failedTitle": "Günlüğün bu sefer açılmadı",
   "boot.failedHint": "Planların bu cihazda kayıtlı duruyor. Tekrar denemek ister misin?",
 
