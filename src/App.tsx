@@ -37,6 +37,7 @@ import {
   playChimeSound,
   sendBrowserNotification,
   getUnnotifiedDueItems,
+  reminderNextAt,
 } from './services/notifications';
 import { saveAttachment, deleteAttachmentBlobs } from './services/attachments';
 import { syncNativeReminders, onReminderTapped } from './services/reminderScheduler';
@@ -63,6 +64,7 @@ import { ReminderHorizonView } from './components/ReminderHorizonView';
 import { getHorizonDueItems, horizonTime } from './utils/targetDate';
 import { VaultView, isInVault, keptCategoryIds, vaultDate } from './components/VaultView';
 import { HORIZON_RANGES, VAULT_RANGES, TimeRange, earlierYears, isInRange, isTimeInRange } from './utils/timeRange';
+import { doneAction, tickDateLabel } from './utils/routineTick';
 import { TimeRangeFilter } from './components/TimeRangeFilter';
 import { MilestonesArchiveView } from './components/MilestonesArchiveView';
 import { InProgressView } from './components/InProgressView';
@@ -344,10 +346,39 @@ export default function App() {
     setViewingItem((prev) => (prev?.id === id ? { ...prev, ...patch } : prev));
   };
 
+  // ✓ on a routine: this occurrence is done and the routine stays, waiting for its next time.
+  // Clearing startedAt moves a started one from Now back to the Journal and Horizon.
+  const tickRoutine = (item: BucketItem, at: number) => {
+    const doneThrough = new Date(at).toISOString();
+    const next = reminderNextAt({ ...item.reminder!, doneThrough });
+    setItems((prev) =>
+      prev.map((i) =>
+        i.id === item.id && i.reminder
+          ? {
+              ...i,
+              startedAt: undefined,
+              reminder: { ...i.reminder, doneThrough },
+              updatedAt: new Date().toISOString(),
+            }
+          : i
+      )
+    );
+    playChimeSound();
+    notify(t('toast.ticked', { title: item.title, date: tickDateLabel(next ?? at) }), 'success');
+    if (viewingItem?.id === item.id) setViewingItem(null);
+  };
+
   // The ✓ buttons confirm through InlineConfirm before calling this, so there's no Undo.
-  // Finished plans can't be reopened, so this only ever completes.
+  // Finished plans can't be reopened, so this only ever completes (or ticks a routine).
   const handleToggleComplete = (item: BucketItem) => {
     if (item.status === 'completed') return;
+    const action = doneAction(item);
+    if (action.kind === 'ahead') return;
+    setActiveToastItem((prev) => (prev?.id === item.id ? null : prev));
+    if (action.kind === 'tick') {
+      tickRoutine(item, action.at);
+      return;
+    }
     notify(t(kindKey('toast.didIt', item.type), { title: item.title }), 'success');
     const nowIso = new Date().toISOString();
     const hiddenInMemories = item.type === 'task';

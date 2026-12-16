@@ -1,7 +1,7 @@
 import { LocalNotifications, LocalNotificationSchema, Schedule } from '@capacitor/local-notifications';
 import { BucketItem } from '../types';
 import { isNative, stableIntId } from './platform';
-import { reminderTime, upcomingOccurrences } from './notifications';
+import { doneThroughTime, reminderTime, upcomingOccurrences } from './notifications';
 import { t, kindKey } from '../i18n';
 
 // Native only: reminders are handed to the OS so they fire while the app is closed.
@@ -62,12 +62,14 @@ function planFor(item: BucketItem, now: number): Planned[] {
   const oneOffs = (times: Date[], startIndex: number) =>
     times.map((at, i) => make(startIndex + i, { at, allowWhileIdle: true }, at.getTime()));
 
-  const repeating = repeatingSchedule(base, reminder.recurrence, now);
+  // The OS can't skip one occurrence of a repeat, so a routine ticked ahead gets explicit alerts until that time passes
+  const repeating =
+    doneThroughTime(reminder) > now ? null : repeatingSchedule(base, reminder.recurrence, now);
   if (repeating) {
     const next = upcomingOccurrences(reminder, now, 1)[0];
     return next ? [make(0, repeating, next.getTime())] : [];
   }
-  // One-offs, repeats that haven't started yet, and month-end days: explicit alerts
+  // One-offs, repeats that haven't started yet or are ticked ahead, and month-end days: explicit alerts
   return oneOffs(upcomingOccurrences(reminder, now, reminder.recurrence === 'none' ? 1 : ONE_OFF_AHEAD), 0);
 }
 

@@ -144,30 +144,39 @@ export function reminderDueAt(reminder: ReminderConfig, now = Date.now()): numbe
   return latestOccurrence(reminder, now);
 }
 
-// Next time the reminder will fire after `now`, or null for a one-off that has already passed
+// Time of the latest occurrence ticked off with ✓ (see src/utils/routineTick.ts); -Infinity when none or unreadable
+export function doneThroughTime(reminder: ReminderConfig): number {
+  const time = reminder.doneThrough ? new Date(reminder.doneThrough).getTime() : NaN;
+  return Number.isNaN(time) ? -Infinity : time;
+}
+
+// Next time the reminder will fire after `now`, skipping a ticked occurrence, or null for a one-off that has already passed
 export function reminderNextAt(reminder: ReminderConfig, now = Date.now()): number | null {
   const base = reminderTime(reminder.date);
   if (Number.isNaN(base.getTime())) return null;
-  if (base.getTime() > now) return base.getTime();
+  const from = Math.max(now, doneThroughTime(reminder));
+  if (base.getTime() > from) return base.getTime();
   if (reminder.recurrence === 'none') return null;
-  const k = latestIndex(base, reminder.recurrence, now) + 1;
+  const k = latestIndex(base, reminder.recurrence, from) + 1;
   return occurrence(base, reminder.recurrence, k).getTime();
 }
 
-// The next `count` times after `after` that the schedule falls on, oldest first.
+// The next `count` times after `after` that the schedule falls on, oldest first, skipping a ticked one.
 // Uses the same month-end clamping as the in-app checks, so native alerts land on the same days.
 export function upcomingOccurrences(reminder: ReminderConfig, after: number, count: number): Date[] {
   const base = reminderTime(reminder.date);
   if (Number.isNaN(base.getTime()) || count <= 0) return [];
-  if (reminder.recurrence === 'none') return base.getTime() > after ? [base] : [];
-  const first = base.getTime() > after ? 0 : latestIndex(base, reminder.recurrence, after) + 1;
+  const from = Math.max(after, doneThroughTime(reminder));
+  if (reminder.recurrence === 'none') return base.getTime() > from ? [base] : [];
+  const first = base.getTime() > from ? 0 : latestIndex(base, reminder.recurrence, from) + 1;
   return Array.from({ length: count }, (_, i) => occurrence(base, reminder.recurrence, first + i));
 }
 
-// One-off reminders stay due until completed; a recurring one is due only on the day it came due
+// One-off reminders stay due until completed; a recurring one is due only on the day it came due,
+// until that occurrence is ticked off
 export function isReminderDue(reminder: ReminderConfig, now = Date.now()): boolean {
   const dueAt = reminderDueAt(reminder, now);
-  if (dueAt === null) return false;
+  if (dueAt === null || dueAt <= doneThroughTime(reminder)) return false;
   if (reminder.recurrence === 'none') return true;
   return new Date(dueAt).toDateString() === new Date(now).toDateString();
 }

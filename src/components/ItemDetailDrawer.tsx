@@ -34,6 +34,7 @@ import { StepList } from './StepList';
 import { ExpenseList } from './ExpenseList';
 import { formatMoney, formatSpent, wishCurrency } from '../utils/expenses';
 import { targetDateTime } from '../utils/targetDate';
+import { doneAction } from '../utils/routineTick';
 import { PlanConfirm, PlanConfirmKind } from './InlineConfirm';
 import { MessageKey, formatDate, formatDateTime, formatNumber, t, kindKey } from '../i18n';
 import { TypeBadge } from './PlanTypeControls';
@@ -471,13 +472,13 @@ export const ItemDetailDrawer: React.FC<ItemDetailDrawerProps> = ({
                 <span>{t('actions.start')}</span>
               </button>
             )}
-            {!isCompleted && (
+            {!isCompleted && doneAction(item).kind !== 'ahead' && (
               // Opens the inline confirm above; App closes the sheet once it's done
               <button
                 onClick={() => toggleConfirm('done')}
                 aria-expanded={confirming === 'done'}
-                title={t('actions.markDone')}
-                aria-label={t('actions.markDone')}
+                title={t(kindKey('actions.markDone', item.type))}
+                aria-label={t(kindKey('actions.markDone', item.type))}
                 className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg shadow-2xs transition-all bg-[#4A6B56] hover:bg-[#3d5947] text-white"
               >
                 <CheckCircle2 className="w-4 h-4" />

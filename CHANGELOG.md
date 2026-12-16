@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.22.0 — 2026-12-16
+- Make ✓ on a routine tick off just this time, and name the kind in the done button and confirm
+
 ## 1.21.0 — 2026-12-16
 - Keep the filter row pinned under the header while the list scrolls
 

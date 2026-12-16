@@ -454,6 +454,7 @@ export const ItemFormDrawer: React.FC<ItemFormDrawerProps> = ({
         date,
         recurrence: reminderRecurrence,
         lastNotifiedAt: unchanged ? prev.lastNotifiedAt ?? null : null,
+        doneThrough: unchanged ? prev.doneThrough : undefined,
       };
     } else {
       itemData.reminder = undefined;

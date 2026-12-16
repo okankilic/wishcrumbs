@@ -1,7 +1,8 @@
 import React from 'react';
 import { BucketItem } from '../types';
 import { stepProgress } from '../utils/steps';
-import { t } from '../i18n';
+import { doneAction, tickDateLabel } from '../utils/routineTick';
+import { t, kindKey } from '../i18n';
 
 type ConfirmTone = 'danger' | 'positive';
 
@@ -70,8 +71,15 @@ export function planConfirmCopy(
         tone: 'positive',
       };
     }
-    case 'done':
-      return { message: t('confirm.done', { title: item.title }), confirmLabel: t('actions.done'), tone: 'positive' };
+    case 'done': {
+      // A routine's ✓ names the occurrence it ticks off
+      const action = doneAction(item);
+      const message =
+        action.kind === 'tick'
+          ? t('confirm.tick', { title: item.title, date: tickDateLabel(action.at) })
+          : t(kindKey('confirm.done', item.type), { title: item.title });
+      return { message, confirmLabel: t('actions.done'), tone: 'positive' };
+    }
     case 'delete':
       return { message: t('confirm.delete', { title: item.title }), confirmLabel: t('actions.delete'), tone: 'danger' };
   }

@@ -8,6 +8,7 @@ import { WebcamCaptureSheet } from './WebcamCaptureSheet';
 import { MediaNoteSheet, MediaNotePreview } from './MediaNoteSheet';
 import { ExpenseSheet } from './ExpenseSheet';
 import { wishCurrency } from '../utils/expenses';
+import { doneAction } from '../utils/routineTick';
 import { PlanConfirm, PlanConfirmKind } from './InlineConfirm';
 import { t, kindKey } from '../i18n';
 
@@ -36,8 +37,6 @@ interface ItemActionsProps {
   onAddExpense?: (item: BucketItem, amount: number, note?: string, currency?: string) => void;
   // When provided, show an Edit button before Delete
   onEdit?: (item: BucketItem) => void;
-  // Label for the ✓ button ("Mark as done" by default)
-  doneLabel?: string;
   // Replaces the default edge offsets, for cards with other padding
   className?: string;
 }
@@ -52,7 +51,6 @@ export const ItemActions: React.FC<ItemActionsProps> = ({
   onAddAttachment,
   onAddExpense,
   onEdit,
-  doneLabel = t('actions.markDone'),
   className = '-mx-3 -mb-1.5',
 }) => {
   const isCompleted = item.status === 'completed';
@@ -67,6 +65,9 @@ export const ItemActions: React.FC<ItemActionsProps> = ({
   const [confirming, setConfirming] = useState<PlanConfirmKind | null>(null);
   const editLabel = t(kindKey('actions.editPlan', item.type));
   const deleteLabel = t(kindKey('actions.deletePlan', item.type));
+  const doneLabel = t(kindKey('actions.markDone', item.type));
+  // A routine already ticked ahead has nothing to mark until its next time comes
+  const canFinish = !isCompleted && doneAction(item).kind !== 'ahead';
   const canStart = Boolean(onStart) && !isCompleted && !isStarted;
   const toggleConfirm = (kind: PlanConfirmKind) => setConfirming((prev) => (prev === kind ? null : kind));
 
@@ -151,10 +152,10 @@ export const ItemActions: React.FC<ItemActionsProps> = ({
           >
             <Play className="w-3.5 h-3.5" />
           </button>
-          <span aria-hidden className="w-px h-4 bg-ink/15" />
+          {canFinish && <span aria-hidden className="w-px h-4 bg-ink/15" />}
         </>
       )}
-      {!isCompleted && (
+      {canFinish && (
         <button
           type="button"
           onClick={(e) => {
@@ -174,7 +175,7 @@ export const ItemActions: React.FC<ItemActionsProps> = ({
       {canAddMedia && (
         <>
           {/* Separates ✓ from the media buttons; finished plans have no ✓ */}
-          {!isCompleted && <span aria-hidden className="w-px h-4 bg-ink/15" />}
+          {canFinish && <span aria-hidden className="w-px h-4 bg-ink/15" />}
           <button
             type="button"
             onClick={(e) => {

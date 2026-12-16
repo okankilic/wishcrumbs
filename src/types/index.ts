@@ -15,6 +15,7 @@ export interface ReminderConfig {
   date: string; // ISO format: YYYY-MM-DD or YYYY-MM-DDTHH:mm
   recurrence: RecurrenceType;
   lastNotifiedAt?: string | null;
+  doneThrough?: string; // ISO time of the latest occurrence ticked off with ✓ (routines)
 }
 
 export interface LocationInfo {
