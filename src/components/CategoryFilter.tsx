@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
 import { CategoryDefinition } from '../types';
 import { renderCategoryIcon, categoryColor, categoryLabel } from '../utils/categoryIcons';
@@ -73,6 +74,8 @@ export const CategoryFilter: React.FC<CategoryFilterProps> = ({
         </button>
       </div>
 
+      {/* Portaled: the filter row sits in the sticky, blurred TopNav, which would trap a fixed sheet */}
+      {createPortal(
       <Sheet isOpen={isOpen} onClose={onClose} width="md" labelledBy={TITLE_ID}>
         <div className="flex-1 overflow-y-auto">
           <div className="px-4 py-3 border-b border-ink/10">
@@ -114,7 +117,9 @@ export const CategoryFilter: React.FC<CategoryFilterProps> = ({
             })}
           </div>
         </div>
-      </Sheet>
+      </Sheet>,
+        document.body,
+      )}
     </>
   );
 };

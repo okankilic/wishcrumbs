@@ -21,6 +21,8 @@ interface TopNavProps {
   onSearchChange: (q: string) => void;
   isSettingsOpen: boolean;
   onToggleSettings: () => void;
+  // The tab filter row, pinned under the header row while the floating Filter button has it open
+  filterBar?: React.ReactNode;
 }
 
 export const TopNav: React.FC<TopNavProps> = ({
@@ -37,6 +39,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   onSearchChange,
   isSettingsOpen,
   onToggleSettings,
+  filterBar,
 }) => {
   return (
     <header
@@ -175,6 +178,13 @@ export const TopNav: React.FC<TopNavProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Second row: the filters, as wide as <main> so they line up with the list */}
+      {filterBar && (
+        <div className={`${isMobileFrame ? 'max-w-[420px]' : 'max-w-3xl'} mx-auto pt-2.5`}>
+          {filterBar}
+        </div>
+      )}
     </header>
   );
 };

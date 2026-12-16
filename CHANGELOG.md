@@ -2,6 +2,9 @@
 
 Every commit bumps the version (see "Version per commit" in CLAUDE.md), and the commit hook adds its entry here.
 
+## 1.21.0 — 2026-12-16
+- Keep the filter row pinned under the header while the list scrolls
+
 ## 1.20.1 — 2026-12-15
 - Give every tab the same card and header font sizes, so Moments no longer looks bigger
 

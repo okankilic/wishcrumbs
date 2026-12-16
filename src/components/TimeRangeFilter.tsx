@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { Calendar, Check, ChevronDown } from 'lucide-react';
 import { TimeRange, rangeLabel } from '../utils/timeRange';
 import { Sheet } from './Sheet';
@@ -60,6 +61,8 @@ export const TimeRangeFilter: React.FC<TimeRangeFilterProps> = ({
         </button>
       </div>
 
+      {/* Portaled: the filter row sits in the sticky, blurred TopNav, which would trap a fixed sheet */}
+      {createPortal(
       <Sheet isOpen={isOpen} onClose={onClose} width="md" labelledBy={titleId}>
         <div className="flex-1 overflow-y-auto">
           <div className="px-4 py-3 border-b border-ink/10">
@@ -91,7 +94,9 @@ export const TimeRangeFilter: React.FC<TimeRangeFilterProps> = ({
             })}
           </div>
         </div>
-      </Sheet>
+      </Sheet>,
+        document.body,
+      )}
     </>
   );
 };

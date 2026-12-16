@@ -780,6 +780,53 @@ export default function App() {
         onSearchChange={setSearchQuery}
         isSettingsOpen={isSettingsOpen}
         onToggleSettings={() => setIsSettingsOpen((open) => !open)}
+        /* Category filter at the row's end, shown by the floating Filter button and pinned in the header; the Horizon and Vault put their time filter beside it */
+        filterBar={
+          isFilterOpen ? (
+            <>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <CategoryFilter
+                  categories={categories}
+                  selectedCategoryId={selectedCategoryId}
+                  onSelectCategory={setSelectedCategoryId}
+                  countsByCategory={countsByCategory}
+                  isOpen={isCategoryPickerOpen}
+                  onOpen={() => setIsCategoryPickerOpen(true)}
+                  onClose={() => setIsCategoryPickerOpen(false)}
+                />
+                {currentTab === 'reminders' && (
+                  <TimeRangeFilter
+                    id="horizon"
+                    range={horizonRange}
+                    options={HORIZON_RANGES}
+                    onChange={setHorizonRange}
+                    isOpen={isHorizonRangeOpen}
+                    onOpen={() => setIsHorizonRangeOpen(true)}
+                    onClose={() => setIsHorizonRangeOpen(false)}
+                    ariaLabel={t('horizon.filterLabel')}
+                    sheetTitle={t('horizon.filterTitle')}
+                  />
+                )}
+                {currentTab === 'vault' && (
+                  <TimeRangeFilter
+                    id="vault"
+                    range={vaultRange}
+                    options={[...VAULT_RANGES, ...vaultYearRanges]}
+                    onChange={setVaultRange}
+                    isOpen={isVaultRangeOpen}
+                    onOpen={() => setIsVaultRangeOpen(true)}
+                    onClose={() => setIsVaultRangeOpen(false)}
+                    ariaLabel={t('vault.filterLabel')}
+                    sheetTitle={t('vault.filterTitle')}
+                  />
+                )}
+              </div>
+              {(hasTypedInScope || selectedType) && (
+                <TypeFilter selectedType={selectedType} onSelectType={setSelectedType} />
+              )}
+            </>
+          ) : undefined
+        }
       />
 
       {/* Main Container */}
@@ -830,51 +877,6 @@ export default function App() {
             </div>
           )}
 
-          {/* Global category filter at the row's end, shown by the floating Filter button; the Horizon and Vault put their time filter beside it */}
-          {isFilterOpen && (
-          <div className="mb-3">
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <CategoryFilter
-                categories={categories}
-                selectedCategoryId={selectedCategoryId}
-                onSelectCategory={setSelectedCategoryId}
-                countsByCategory={countsByCategory}
-                isOpen={isCategoryPickerOpen}
-                onOpen={() => setIsCategoryPickerOpen(true)}
-                onClose={() => setIsCategoryPickerOpen(false)}
-              />
-              {currentTab === 'reminders' && (
-                <TimeRangeFilter
-                  id="horizon"
-                  range={horizonRange}
-                  options={HORIZON_RANGES}
-                  onChange={setHorizonRange}
-                  isOpen={isHorizonRangeOpen}
-                  onOpen={() => setIsHorizonRangeOpen(true)}
-                  onClose={() => setIsHorizonRangeOpen(false)}
-                  ariaLabel={t('horizon.filterLabel')}
-                  sheetTitle={t('horizon.filterTitle')}
-                />
-              )}
-              {currentTab === 'vault' && (
-                <TimeRangeFilter
-                  id="vault"
-                  range={vaultRange}
-                  options={[...VAULT_RANGES, ...vaultYearRanges]}
-                  onChange={setVaultRange}
-                  isOpen={isVaultRangeOpen}
-                  onOpen={() => setIsVaultRangeOpen(true)}
-                  onClose={() => setIsVaultRangeOpen(false)}
-                  ariaLabel={t('vault.filterLabel')}
-                  sheetTitle={t('vault.filterTitle')}
-                />
-              )}
-            </div>
-            {(hasTypedInScope || selectedType) && (
-              <TypeFilter selectedType={selectedType} onSelectType={setSelectedType} />
-            )}
-          </div>
-          )}
 
           {/* TAB 1: STREAMLINED JOURNAL FEED */}
           {currentTab === 'feed' && (
